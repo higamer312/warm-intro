@@ -1,0 +1,126 @@
+"""MCP server: the tools Claude can call."""
+
+import tomllib
+from functools import cache
+from importlib import resources
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+
+from . import mail, ranking
+from .store import Store
+
+mcp = MCPServer(
+    "warm-intro",
+    instructions=(
+        "Helps a student find alumni to email about internships. Save the student's profile "
+        "from their resume, add or import contacts they provide, rank them, then draft short, "
+        "honest, personal emails using only true facts. Show each draft to the student before "
+        "opening it in Mail. Never invent a shared connection."
+    ),
+)
+
+
+@cache
+def store() -> Store:
+    return Store()
+
+
+@mcp.tool()
+def school_info(school: str = "duke") -> dict:
+    """Where to look for alumni at a supported school."""
+    folder = resources.files("warm_intro") / "schools"
+    known = {f.name.removesuffix(".toml"): f for f in folder.iterdir() if f.name.endswith(".toml")}
+    if school.lower() not in known:
+        raise ValueError(f"Supported schools: {', '.join(sorted(known))}")
+    return tomllib.loads(known[school.lower()].read_text())
+
+
+@mcp.tool()
+def save_profile(
+    name: str, school: str, summary: str, target_roles: list[str],
+    target_companies: list[str] | None = None, affiliations: list[str] | None = None,
+) -> str:
+    """Save the student's profile, taken from their resume and goals."""
+    store().set_profile({
+        "name": name, "school": school, "summary": summary, "target_roles": target_roles,
+        "target_companies": target_companies or [], "affiliations": affiliations or [],
+    })
+    return "Profile saved."
+
+
+@mcp.tool()
+def get_profile() -> dict:
+    """The saved student profile."""
+    return store().profile()
+
+
+@mcp.tool()
+def add_contact(
+    name: str, role: str = "", company: str = "", email: str = "", school: str = "",
+    grad_year: int | None = None, affiliations: list[str] | None = None,
+    mentor: bool = False, source: str = "manual",
+) -> int:
+    """Add one person the student found. Returns their id."""
+    return store().add_contact({
+        "name": name, "role": role, "company": company, "email": email, "school": school,
+        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor, "source": source,
+    })
+
+
+@mcp.tool()
+def import_contacts(csv_path: str, school: str = "") -> str:
+    """Import a CSV file (our format, or LinkedIn's Connections.csv)."""
+    path = Path(csv_path).expanduser()
+    if path.suffix.lower() != ".csv":
+        raise ValueError("Only .csv files can be imported.")
+    added = store().import_csv(path.read_text(encoding="utf-8-sig"), school=school)
+    return f"Added {added} new contacts."
+
+
+@mcp.tool()
+def rank_contacts(school: str = "", limit: int = 10) -> list[dict]:
+    """Best people to email next. Scores are estimates, with reasons."""
+    profile = store().profile()
+    if not profile:
+        raise ValueError("Save a profile first.")
+    return ranking.rank(store().contacts(), profile, school, limit)
+
+
+@mcp.tool()
+def save_draft(contact_id: int, subject: str, body: str) -> int:
+    """Save an email draft for a contact. Returns the draft id. Does not send."""
+    return store().save_draft(contact_id, subject, body)
+
+
+@mcp.tool()
+def open_draft_in_mail(draft_id: int) -> str:
+    """Open a saved draft in Apple Mail so the student can review and send it."""
+    draft = store().draft(draft_id)
+    contact = store().contact(draft["contact_id"])
+    if not contact["email"]:
+        raise ValueError("This contact has no email address.")
+    if contact["status"] in ("declined", "do_not_contact"):
+        raise ValueError(f"This contact is marked {contact['status']}.")
+    mail.open_draft(contact["email"], draft["subject"], draft["body"])
+    return "Opened in Mail. Nothing has been sent."
+
+
+@mcp.tool()
+def record_outcome(contact_id: int, status: str) -> str:
+    """Record what happened: sent, replied, declined, no_reply or do_not_contact."""
+    store().set_status(contact_id, status)
+    return "Recorded."
+
+
+@mcp.tool()
+def pipeline() -> dict:
+    """How many contacts are at each stage."""
+    counts: dict[str, int] = {}
+    for c in store().contacts():
+        counts[c["status"]] = counts.get(c["status"], 0) + 1
+    return counts
+
+
+def main() -> None:
+    mcp.run()

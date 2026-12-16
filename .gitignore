@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# never commit real people's data
+*.csv
+!examples/*.csv
+*.db
+*.pdf
+*.docx

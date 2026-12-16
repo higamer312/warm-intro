@@ -1,0 +1,8 @@
+name = "Duke University"
+email_domain = "duke.edu"
+contact_sources = [
+  "Duke alumni directory (sign in with your own account; copy the people you pick)",
+  "Alumni who opted into mentoring or 'Contact Me About'",
+  "Blue Devil Bridges mentorship program",
+  "Clubs, professors and people you already know",
+]

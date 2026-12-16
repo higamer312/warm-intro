@@ -1,0 +1,3 @@
+name,email,role,company,school,grad_year,affiliations,mentor
+Sample Alum One,one@example.com,Software Engineer,Example Labs,Duke University,2022,Robotics Club,yes
+Sample Alum Two,two@example.com,Vice President,Example Capital,Duke University,2001,,no
