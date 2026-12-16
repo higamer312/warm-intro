@@ -1,6 +1,6 @@
 ---
 name: reddys-internship-aid
-description: Use when a college student wants help finding an internship, finding alumni from their college or near an area to contact, writing networking or outreach emails, or working out which fields and companies fit their interests.
+description: Use when a college student wants help finding an internship, finding alumni from their college or near an area to contact, tailoring a resume to an internship, writing networking or outreach emails, or working out which fields and companies fit their interests.
 ---
 
 # Reddy's Internship Aid
@@ -47,7 +47,7 @@ Tell every agent: search with linkedin.com excluded, never open LinkedIn pages, 
 
 Alumni results are professional facts only. Drop anyone without a source link showing the college connection, and tell the student how many you dropped.
 
-Before showing openings, judge each one with `references/openings.md`. Save the ones they want with `save_opening`; `list_openings` shows deadlines.
+Before showing openings, judge each one with `references/openings.md`. Save the ones they want with `save_opening`; `list_openings` shows deadlines. To tailor the resume for one, follow `references/resume.md`.
 
 ### 4. Add the student's own finds
 

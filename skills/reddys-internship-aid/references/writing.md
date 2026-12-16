@@ -15,10 +15,6 @@
 - Do not paste the posting's or the company's phrases back. Keep real skill names; rewrite the rest.
 - No em dashes.
 
-## Tailoring a resume
-
-Reorder experience and bullets so the most relevant come first. Show what changed and why. Add nothing new.
-
 ## Application boxes and cover letters
 
 Lead with the strongest evidence, tie the last line to this employer, and state the word or character count. A cover letter fits one page and does not repeat the resume.
