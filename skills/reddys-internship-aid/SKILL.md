@@ -43,6 +43,8 @@ If you can start subagents, run these in parallel; otherwise do them one after a
 | Alumni | Alumni of the college in that area and field, from public pages such as company team pages, university news, lab and club pages | name, role, company, location, what shows they're an alum, source link |
 | Employers | Companies in the area doing that work, and any tie to the college | company, why it fits, link |
 
+Tell every agent: search with linkedin.com excluded, never open LinkedIn pages, and never use a LinkedIn result as proof. Return an email only if a public page lists it, with that link.
+
 Alumni results are professional facts only. Drop anyone without a source link showing the college connection, and tell the student how many you dropped.
 
 ### 4. Add the student's own finds
@@ -51,9 +53,9 @@ Call `how_to_find_alumni` and walk them through the directory search one step at
 
 ### 5. Rank and draft
 
-Show the research results and let the student pick who to save. Use `add_contact` (with `location` and the link as `source`), then `rank_contacts` with `school` and `area`. Scores are estimates; give the reasons.
+Show the research results and let the student pick who to save. Use `add_contact` (with `location` and the link as `source`), then `rank_contacts` with `school` and `area`. For `school`, use the exact `name` from `how_to_find_alumni` ("Duke University", not "Duke") both times; for a college it doesn't cover, pick one spelling and reuse it. Scores are estimates; give the reasons.
 
-Draft under 120 words: who the student is, the one true thing they share or admire, one small ask (a 15 minute chat), and an easy way to say no. Save with `save_draft`; open with `open_draft_in_mail` once they approve. Record results with `record_outcome`.
+Draft under 120 words: who the student is, the one true thing they share or admire, one small ask (a 15 minute chat), and an easy way to say no. Save with `save_draft`; open with `open_draft_in_mail` once they approve. Many researched alumni have no email: still save the draft, ask the student to look the address up in the directory and add it with `update_contact`, or else give them the draft as text. Record results with `record_outcome`.
 
 ## If the Warm Intro tools are missing
 
