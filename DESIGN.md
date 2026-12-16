@@ -17,6 +17,11 @@
 - School details live in one file per school.
 - Ranking weights are guesses until there is reply data.
 
+## Finding alumni
+
+The student searches by hand with a built-in guide. Buying people data was set aside (cost, accuracy,
+no opt-in). Asking Duke for approved access can happen alongside.
+
 ## Next
 
 1. Use it for 10 real Duke emails and record the replies.

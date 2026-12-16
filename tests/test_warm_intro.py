@@ -66,6 +66,12 @@ def test_school_info():
         server.school_info("nowhere")
 
 
+def test_guide_has_steps():
+    guide = server.how_to_find_alumni("duke")
+    assert guide["steps"] and guide["directory_url"].startswith("https://")
+    assert "Duke University" in guide["when_adding_contacts"]
+
+
 def test_linkedin_contact_can_be_completed(store):
     store.import_csv("First Name,Last Name,Company,Position\nSam,Lee,Example,Engineer\n")
     cid = store.contacts()[0]["id"]
@@ -82,7 +88,10 @@ def test_server_workflow_over_mcp(tmp_path):
         )
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
             await session.initialize()
+            prompt = await session.get_prompt("find_alumni", {})
+            assert "how_to_find_alumni" in prompt.messages[0].content.text
             calls = [
+                ("how_to_find_alumni", {}),
                 ("save_profile", {"name": "S", "school": "Duke University", "summary": "x",
                                   "target_roles": ["software"], "affiliations": ["Robotics Club"]}),
                 ("add_contact", {"name": "A", "role": "Software Engineer", "grad_year": 2023,

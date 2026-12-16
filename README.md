@@ -31,6 +31,11 @@ Then start `claude` and try:
 
 > Import examples/contacts.csv, rank them, and draft an email to the top one.
 
+## Finding alumni
+
+Ask Claude: **"Help me find Duke alumni with Warm Intro."** It walks you through the search one step at a time.
+You do the searching; it saves the people you choose.
+
 ## Your data
 
 Contacts and drafts are stored in `~/.warm-intro/` on your computer, outside this repo.
@@ -39,7 +44,7 @@ The first time you open a draft, macOS asks to let your terminal control Mail.
 
 ## Adding a college
 
-Copy `src/warm_intro/schools/duke.toml`, rename it, and edit the values.
+Copy `src/warm_intro/schools/duke.toml`, rename it, and edit the values, including `finding_steps`.
 
 ## Development
 

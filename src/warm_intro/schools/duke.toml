@@ -6,3 +6,17 @@ contact_sources = [
   "Blue Devil Bridges mentorship program",
   "Clubs, professors and people you already know",
 ]
+
+directory_url = "https://alumni.duke.edu"
+
+# Shown to the student, one step at a time.
+finding_steps = [
+  "Pick one target: a job type, plus a company or city if you have one.",
+  "Sign in to the Duke alumni directory with your own account. Read its terms of use first, including what you may copy.",
+  "Search with its filters, such as employer, location or department.",
+  "Choose a few people, not a whole results page. Favor recent graduates and anyone offering to help students.",
+  "Also check Blue Devil Bridges and Duke mentoring, where alumni have volunteered.",
+  "For each person, tell Claude their name, job, company, graduation year, what you share, and the email only if they made it available to students.",
+  "Ask Claude to rank your contacts and draft an email to the best one.",
+  "Review it, send it yourself, then tell Claude it was sent and whether they replied.",
+]

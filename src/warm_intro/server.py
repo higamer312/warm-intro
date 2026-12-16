@@ -37,6 +37,28 @@ def school_info(school: str = "duke") -> dict:
 
 
 @mcp.tool()
+def how_to_find_alumni(school: str = "duke") -> dict:
+    """Step-by-step guide for finding alumni by hand. Use when the student has no contacts yet
+    or asks where to look. Walk them through one step at a time."""
+    info = school_info(school)
+    return {
+        "school": info["name"],
+        "directory_url": info["directory_url"],
+        "steps": info["finding_steps"],
+        "when_adding_contacts": f'Set school to "{info["name"]}". Never guess an email address.',
+    }
+
+
+@mcp.prompt()
+def find_alumni(school: str = "duke") -> str:
+    """Guide me through finding alumni to email."""
+    return (
+        f"Call how_to_find_alumni for {school}. Walk me through it one step at a time, "
+        "waiting for my answer before the next."
+    )
+
+
+@mcp.tool()
 def save_profile(
     name: str, school: str, summary: str, target_roles: list[str],
     target_companies: list[str] | None = None, affiliations: list[str] | None = None,
