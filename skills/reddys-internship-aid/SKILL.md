@@ -47,6 +47,8 @@ Tell every agent: search with linkedin.com excluded, never open LinkedIn pages, 
 
 Alumni results are professional facts only. Drop anyone without a source link showing the college connection, and tell the student how many you dropped.
 
+Before showing openings, judge each one with `references/openings.md`. Save the ones they want with `save_opening`; `list_openings` shows deadlines.
+
 ### 4. Add the student's own finds
 
 Call `how_to_find_alumni` and walk them through the directory search one step at a time.
@@ -55,7 +57,11 @@ Call `how_to_find_alumni` and walk them through the directory search one step at
 
 Show the research results and let the student pick who to save. Use `add_contact` (with `location` and the link as `source`), then `rank_contacts` with `school` and `area`. For `school`, use the exact `name` from `how_to_find_alumni` ("Duke University", not "Duke") both times; for a college it doesn't cover, pick one spelling and reuse it. Scores are estimates; give the reasons.
 
-Draft under 120 words: who the student is, the one true thing they share or admire, one small ask (a 15 minute chat), and an easy way to say no. Save with `save_draft`; open with `open_draft_in_mail` once they approve. Many researched alumni have no email: still save the draft, ask the student to look the address up in the directory and add it with `update_contact`, or else give them the draft as text. Record results with `record_outcome`.
+Read `references/writing.md` before drafting emails, resume lines or application answers. Emails run under 120 words: who the student is, the one true thing they share or admire, one small ask (a 15 minute chat), and an easy way to say no. Save with `save_draft`; open with `open_draft_in_mail` once they approve. Many researched alumni have no email: still save the draft, ask the student to look the address up in the directory and add it with `update_contact`, or else give them the draft as text. Record results with `record_outcome`.
+
+### 6. Follow up and prepare
+
+When they come back, call `follow_ups_due`. Offer one short follow-up per person, never a second: once they send it, record `followed_up`. Before a chat or interview, use `references/interview.md`.
 
 ## If the Warm Intro tools are missing
 

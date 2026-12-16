@@ -80,6 +80,26 @@ def test_area_filter_and_old_database(tmp_path):
     assert [c["name"] for c in ranking.rank(s.contacts(), PROFILE, area="durham")] == ["A"]
 
 
+def test_follow_up_is_due_once(store):
+    from datetime import date, timedelta
+    cid = store.add_contact({"name": "A"})
+    store.set_status(cid, "sent")
+    later = date.today() + timedelta(days=11)
+    assert store.follow_ups_due() == []
+    assert [c["id"] for c in store.follow_ups_due(today=later)] == [cid]
+    store.set_status(cid, "followed_up")
+    assert store.follow_ups_due(today=later) == []
+
+
+def test_openings_update_in_place_and_sort_by_deadline(store):
+    store.save_opening("Later", "Intern")
+    first = store.save_opening("Soon", "Intern", link="https://example.com", deadline="2027-01-05")
+    assert store.save_opening("Soon", "Intern", status="applied") == first
+    soon, later = store.openings()
+    assert (soon["company"], soon["status"], soon["deadline"]) == ("Soon", "applied", "2027-01-05")
+    assert soon["link"] == "https://example.com" and later["company"] == "Later"
+
+
 def test_guide_has_steps():
     guide = server.how_to_find_alumni("duke")
     assert guide["steps"] and guide["directory_url"].startswith("https://")
@@ -114,6 +134,10 @@ def test_server_workflow_over_mcp(tmp_path):
                 ("list_contacts", {}),
                 ("rank_contacts", {}),
                 ("save_draft", {"contact_id": 1, "subject": "Hi", "body": "Body"}),
+                ("record_outcome", {"contact_id": 1, "status": "sent"}),
+                ("follow_ups_due", {}),
+                ("save_opening", {"company": "C", "role": "Intern", "deadline": "2027-01-05"}),
+                ("list_openings", {}),
                 ("pipeline", {}),
             ]
             for tool, args in calls:

@@ -27,5 +27,12 @@ def test_skill_names_only_real_tools():
     server = (SKILL.parent.parent / "src" / "warm_intro" / "server.py").read_text()
     text = (SKILL / "SKILL.md").read_text()
     for tool in ("save_profile", "how_to_find_alumni", "add_contact", "rank_contacts",
-                 "save_draft", "open_draft_in_mail", "record_outcome"):
+                 "save_draft", "open_draft_in_mail", "record_outcome",
+                 "save_opening", "list_openings", "follow_ups_due"):
         assert tool in text and f"def {tool}(" in server
+
+
+def test_skill_references_exist():
+    import re
+    for name in re.findall(r"references/\w+\.md", (SKILL / "SKILL.md").read_text()):
+        assert (SKILL / name).is_file(), name

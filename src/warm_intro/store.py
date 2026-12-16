@@ -5,9 +5,11 @@ import io
 import json
 import os
 import sqlite3
+from datetime import date, timedelta
 from pathlib import Path
 
-STATUSES = ("new", "drafted", "sent", "replied", "declined", "no_reply", "do_not_contact")
+STATUSES = ("new", "drafted", "sent", "followed_up", "replied", "declined", "no_reply", "do_not_contact")
+OPENING_STATUSES = ("saved", "applied", "interview", "offer", "rejected", "withdrawn")
 TEXT_FIELDS = ("name", "email", "role", "company", "school", "source", "location")
 
 
@@ -31,12 +33,18 @@ class Store:
             CREATE TABLE IF NOT EXISTS drafts (
               id INTEGER PRIMARY KEY, contact_id INTEGER NOT NULL REFERENCES contacts(id),
               subject TEXT NOT NULL, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS openings (
+              id INTEGER PRIMARY KEY, company TEXT NOT NULL, role TEXT NOT NULL,
+              link TEXT NOT NULL DEFAULT '', deadline TEXT NOT NULL DEFAULT '',
+              status TEXT NOT NULL DEFAULT 'saved', UNIQUE (company, role));
             CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT);
             """
         )
         # Databases made before areas existed need the column.
-        if "location" not in {r["name"] for r in self.db.execute("PRAGMA table_info(contacts)")}:
-            self.db.execute("ALTER TABLE contacts ADD COLUMN location TEXT NOT NULL DEFAULT ''")
+        columns = {r["name"] for r in self.db.execute("PRAGMA table_info(contacts)")}
+        for column in ("location", "sent_on"):
+            if column not in columns:
+                self.db.execute(f"ALTER TABLE contacts ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
 
     def set_profile(self, profile: dict) -> None:
         with self.db:
@@ -101,6 +109,36 @@ class Store:
         self.contact(contact_id)
         with self.db:
             self.db.execute("UPDATE contacts SET status = ? WHERE id = ?", (status, contact_id))
+            if status == "sent":
+                self.db.execute("UPDATE contacts SET sent_on = ? WHERE id = ?",
+                                (date.today().isoformat(), contact_id))
+
+    def follow_ups_due(self, days: int = 10, today: date | None = None) -> list[dict]:
+        """Sent, unanswered and quiet for this many days. Followed-up people are never listed."""
+        cutoff = ((today or date.today()) - timedelta(days=days)).isoformat()
+        return [c for c in self.contacts()
+                if c["status"] == "sent" and c["sent_on"] and c["sent_on"] <= cutoff]
+
+    def save_opening(self, company: str, role: str, link: str = "", deadline: str = "",
+                     status: str = "saved") -> int:
+        """Add an opening, or update the one with the same company and role."""
+        if status not in OPENING_STATUSES:
+            raise ValueError(f"Status must be one of: {', '.join(OPENING_STATUSES)}")
+        if deadline:
+            deadline = date.fromisoformat(deadline).isoformat()
+        with self.db:
+            return self.db.execute(
+                "INSERT INTO openings (company, role, link, deadline, status) VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT (company, role) DO UPDATE SET status = excluded.status, "
+                "link = COALESCE(NULLIF(excluded.link, ''), link), "
+                "deadline = COALESCE(NULLIF(excluded.deadline, ''), deadline) RETURNING id",
+                (company.strip(), role.strip(), link, deadline, status),
+            ).fetchone()[0]
+
+    def openings(self) -> list[dict]:
+        """Soonest deadline first; openings without one come last."""
+        rows = self.db.execute("SELECT * FROM openings ORDER BY deadline = '', deadline, id")
+        return [dict(r) for r in rows]
 
     def save_draft(self, contact_id: int, subject: str, body: str) -> int:
         status = self.contact(contact_id)["status"]

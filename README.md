@@ -26,6 +26,8 @@ mkdir -p ~/.claude/skills && cp -R skills/reddys-internship-aid ~/.claude/skills
 
 Then ask: **"Use Reddy's Internship Aid to help me find an internship."**
 
+It also checks eligibility before you apply, tracks deadlines, suggests one follow-up, and helps you prepare for chats and interviews. Some of these ideas come from [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) by Mads Lorentzen and contributors (MIT), rewritten here.
+
 ## Set up (Mac)
 
 You need [uv](https://docs.astral.sh/uv/) and [Claude Code](https://claude.com/claude-code).

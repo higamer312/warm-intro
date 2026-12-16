@@ -152,9 +152,30 @@ def open_draft_in_mail(draft_id: int) -> str:
 
 @mcp.tool()
 def record_outcome(contact_id: int, status: str) -> str:
-    """Record what happened: sent, replied, declined, no_reply or do_not_contact."""
+    """Record what happened: sent, followed_up, replied, declined, no_reply or do_not_contact."""
     store().set_status(contact_id, status)
     return "Recorded."
+
+
+@mcp.tool()
+def follow_ups_due(days: int = 10) -> list[dict]:
+    """People emailed at least this many days ago with no reply and no follow-up yet."""
+    return store().follow_ups_due(days)
+
+
+@mcp.tool()
+def save_opening(
+    company: str, role: str, link: str = "", deadline: str = "", status: str = "saved",
+) -> int:
+    """Track an internship, or update its status: saved, applied, interview, offer, rejected,
+    withdrawn. Deadline is YYYY-MM-DD; leave empty if the posting gives none."""
+    return store().save_opening(company, role, link, deadline, status)
+
+
+@mcp.tool()
+def list_openings() -> list[dict]:
+    """Tracked internships, soonest deadline first."""
+    return store().openings()
 
 
 @mcp.tool()
