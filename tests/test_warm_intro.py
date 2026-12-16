@@ -66,6 +66,20 @@ def test_school_info():
         server.school_info("nowhere")
 
 
+def test_area_filter_and_old_database(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE contacts (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, role TEXT, "
+                "company TEXT, school TEXT, source TEXT, grad_year INTEGER, affiliations TEXT, "
+                "mentor INTEGER, connected INTEGER, status TEXT NOT NULL DEFAULT 'new')")
+    old.close()
+    s = Store(path)
+    s.add_contact({"name": "A", "location": "Durham, NC"})
+    s.add_contact({"name": "B"})
+    assert [c["name"] for c in ranking.rank(s.contacts(), PROFILE, area="durham")] == ["A"]
+
+
 def test_guide_has_steps():
     guide = server.how_to_find_alumni("duke")
     assert guide["steps"] and guide["directory_url"].startswith("https://")

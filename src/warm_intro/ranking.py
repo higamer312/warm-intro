@@ -41,11 +41,14 @@ def score(contact: dict, profile: dict, year: int | None = None) -> dict:
     return {"reply": reply, "fit": fit, "score": round((reply + fit) / 2), "reasons": reasons}
 
 
-def rank(contacts: list[dict], profile: dict, school: str = "", limit: int = 10) -> list[dict]:
-    """Best untouched contacts first. A school filter drops people with no known school."""
+def rank(contacts: list[dict], profile: dict, school: str = "", limit: int = 10,
+         area: str = "") -> list[dict]:
+    """Best untouched contacts first. School and area filters drop people where that is unknown."""
     pool = [
         c for c in contacts
-        if c["status"] == "new" and (not school or c["school"].lower() == school.lower())
+        if c["status"] == "new"
+        and (not school or c["school"].lower() == school.lower())
+        and (not area or area.lower() in c["location"].lower())
     ]
     scored = [c | score(c, profile) for c in pool]
     return sorted(scored, key=lambda c: (-c["score"], c["name"]))[:limit]

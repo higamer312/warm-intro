@@ -8,7 +8,7 @@ import sqlite3
 from pathlib import Path
 
 STATUSES = ("new", "drafted", "sent", "replied", "declined", "no_reply", "do_not_contact")
-TEXT_FIELDS = ("name", "email", "role", "company", "school", "source")
+TEXT_FIELDS = ("name", "email", "role", "company", "school", "source", "location")
 
 
 def data_dir() -> Path:
@@ -26,13 +26,17 @@ class Store:
             CREATE TABLE IF NOT EXISTS contacts (
               id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, role TEXT, company TEXT,
               school TEXT, source TEXT, grad_year INTEGER, affiliations TEXT,
-              mentor INTEGER, connected INTEGER, status TEXT NOT NULL DEFAULT 'new');
+              mentor INTEGER, connected INTEGER, status TEXT NOT NULL DEFAULT 'new',
+              location TEXT NOT NULL DEFAULT '');
             CREATE TABLE IF NOT EXISTS drafts (
               id INTEGER PRIMARY KEY, contact_id INTEGER NOT NULL REFERENCES contacts(id),
               subject TEXT NOT NULL, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT);
             """
         )
+        # Databases made before areas existed need the column.
+        if "location" not in {r["name"] for r in self.db.execute("PRAGMA table_info(contacts)")}:
+            self.db.execute("ALTER TABLE contacts ADD COLUMN location TEXT NOT NULL DEFAULT ''")
 
     def set_profile(self, profile: dict) -> None:
         with self.db:
@@ -140,6 +144,7 @@ class Store:
                 "email": r.get("email") or r.get("email address"),
                 "role": r.get("role") or r.get("position"),
                 "company": r.get("company"),
+                "location": r.get("location"),
                 # LinkedIn's export has no school column, so never assume one.
                 "school": "" if linkedin else r.get("school") or school,
                 "source": "linkedin" if linkedin else source,

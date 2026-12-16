@@ -81,12 +81,12 @@ def get_profile() -> dict:
 def add_contact(
     name: str, role: str = "", company: str = "", email: str = "", school: str = "",
     grad_year: int | None = None, affiliations: list[str] | None = None,
-    mentor: bool = False, source: str = "manual",
+    mentor: bool = False, source: str = "manual", location: str = "",
 ) -> int:
     """Add one person the student found. Returns their id."""
     return store().add_contact({
         "name": name, "role": role, "company": company, "email": email, "school": school,
-        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor, "source": source,
+        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor, "source": source, "location": location,
     })
 
 
@@ -101,11 +101,12 @@ def update_contact(
     contact_id: int, email: str | None = None, school: str | None = None,
     role: str | None = None, company: str | None = None, grad_year: int | None = None,
     affiliations: list[str] | None = None, mentor: bool | None = None,
+    location: str | None = None,
 ) -> str:
     """Fill in or fix a contact's details, only with facts the student confirmed."""
     store().update_contact(contact_id, {
         "email": email, "school": school, "role": role, "company": company,
-        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor,
+        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor, "location": location,
     })
     return "Updated."
 
@@ -121,12 +122,13 @@ def import_contacts(csv_path: str, school: str = "") -> str:
 
 
 @mcp.tool()
-def rank_contacts(school: str = "", limit: int = 10) -> list[dict]:
-    """Best people to email next. Scores are estimates, with reasons."""
+def rank_contacts(school: str = "", limit: int = 10, area: str = "") -> list[dict]:
+    """Best people to email next, optionally within a school and area (city or region).
+    Scores are estimates, with reasons."""
     profile = store().profile()
     if not profile:
         raise ValueError("Save a profile first.")
-    return ranking.rank(store().contacts(), profile, school, limit)
+    return ranking.rank(store().contacts(), profile, school, limit, area)
 
 
 @mcp.tool()

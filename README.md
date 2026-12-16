@@ -12,7 +12,19 @@ An independent student project, not affiliated with or endorsed by Duke Universi
 3. Ranks them by how likely they are to reply and how well they fit your goals.
 4. Saves email drafts and opens them in Apple Mail. **It never sends.** You do.
 
-It does not scrape LinkedIn or any alumni directory.
+It does not scrape LinkedIn or any alumni directory. The skill's research uses public web pages only.
+
+## The skill: Reddy's Internship Aid
+
+A Claude skill that runs the whole process: it learns your interests (reading your recent Claude Code and Codex prompts only if you say yes), sends agents to research openings, employers and alumni on public pages, then ranks and drafts.
+
+After the setup below, add the skill:
+
+```sh
+mkdir -p ~/.claude/skills && cp -R skills/reddys-internship-aid ~/.claude/skills/
+```
+
+Then ask: **"Use Reddy's Internship Aid to help me find an internship."**
 
 ## Set up (Mac)
 
