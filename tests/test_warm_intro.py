@@ -88,6 +88,8 @@ def test_follow_up_is_due_once(store):
     assert store.follow_ups_due() == []
     assert [c["id"] for c in store.follow_ups_due(today=later)] == [cid]
     store.set_status(cid, "followed_up")
+    with pytest.raises(ValueError):
+        store.set_status(cid, "sent")
     assert store.follow_ups_due(today=later) == []
 
 

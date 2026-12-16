@@ -106,7 +106,8 @@ class Store:
     def set_status(self, contact_id: int, status: str) -> None:
         if status not in STATUSES:
             raise ValueError(f"Status must be one of: {', '.join(STATUSES)}")
-        self.contact(contact_id)
+        if self.contact(contact_id)["status"] == "followed_up" and status == "sent":
+            raise ValueError("Already followed up once; keep it as followed_up.")
         with self.db:
             self.db.execute("UPDATE contacts SET status = ? WHERE id = ?", (status, contact_id))
             if status == "sent":

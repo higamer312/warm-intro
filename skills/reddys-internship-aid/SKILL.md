@@ -65,4 +65,4 @@ When they come back, call `follow_ups_due`. Offer one short follow-up per person
 
 ## If the Warm Intro tools are missing
 
-Tell the student to set them up (see the repository README). Until then, keep contacts in `internship-contacts.csv` in their folder, skip anyone marked `do_not_contact`, and give drafts as text.
+Tell the student to set them up (see the repository README). Until then, keep contacts in `internship-contacts.csv` in their folder, skip anyone marked `do_not_contact`, and give drafts as text. Note sent dates there too (one follow-up at most), and keep openings and deadlines in `internship-openings.csv`.
