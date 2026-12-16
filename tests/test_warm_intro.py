@@ -66,7 +66,15 @@ def test_school_info():
         server.school_info("nowhere")
 
 
-def test_server_answers_over_mcp(tmp_path):
+def test_linkedin_contact_can_be_completed(store):
+    store.import_csv("First Name,Last Name,Company,Position\nSam,Lee,Example,Engineer\n")
+    cid = store.contacts()[0]["id"]
+    server.update_contact(cid, school="Duke University", email="sam@example.com")
+    assert [c["id"] for c in ranking.rank(store.contacts(), PROFILE, "Duke University")] == [cid]
+    assert store.contact(cid)["company"] == "Example"
+
+
+def test_server_workflow_over_mcp(tmp_path):
     async def run():
         params = StdioServerParameters(
             command=sys.executable, args=["-c", "from warm_intro.server import main; main()"],
@@ -74,10 +82,19 @@ def test_server_answers_over_mcp(tmp_path):
         )
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
             await session.initialize()
-            names = {t.name for t in (await session.list_tools()).tools}
-            result = await session.call_tool("pipeline", {})
-            return names, result
+            calls = [
+                ("save_profile", {"name": "S", "school": "Duke University", "summary": "x",
+                                  "target_roles": ["software"], "affiliations": ["Robotics Club"]}),
+                ("add_contact", {"name": "A", "role": "Software Engineer", "grad_year": 2023,
+                                 "affiliations": ["Robotics Club"]}),
+                ("update_contact", {"contact_id": 1, "email": "a@example.com", "mentor": True}),
+                ("list_contacts", {}),
+                ("rank_contacts", {}),
+                ("save_draft", {"contact_id": 1, "subject": "Hi", "body": "Body"}),
+                ("pipeline", {}),
+            ]
+            for tool, args in calls:
+                result = await session.call_tool(tool, args)
+                assert not result.is_error, (tool, result.content)
 
-    names, result = asyncio.run(run())
-    assert {"rank_contacts", "save_draft", "open_draft_in_mail"} <= names
-    assert not result.is_error
+    asyncio.run(run())

@@ -75,6 +75,22 @@ class Store:
                 return c
         raise ValueError(f"No contact with id {contact_id}.")
 
+    def update_contact(self, contact_id: int, changes: dict) -> None:
+        """Fill in details, e.g. school and email for a LinkedIn import. None means unchanged."""
+        self.contact(contact_id)
+        clean = {k: v for k, v in changes.items() if v is not None}
+        if "name" in clean and not clean["name"].strip():
+            raise ValueError("A contact needs a name.")
+        if "affiliations" in clean:
+            clean["affiliations"] = json.dumps(clean["affiliations"])
+        allowed = {*TEXT_FIELDS, "grad_year", "affiliations", "mentor"}
+        if unknown := set(clean) - allowed:
+            raise ValueError(f"Unknown fields: {', '.join(sorted(unknown))}")
+        if clean:
+            sets = ", ".join(f"{k} = ?" for k in clean)
+            with self.db:
+                self.db.execute(f"UPDATE contacts SET {sets} WHERE id = ?", [*clean.values(), contact_id])
+
     def set_status(self, contact_id: int, status: str) -> None:
         if status not in STATUSES:
             raise ValueError(f"Status must be one of: {', '.join(STATUSES)}")

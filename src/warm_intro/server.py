@@ -69,6 +69,26 @@ def add_contact(
 
 
 @mcp.tool()
+def list_contacts(name_contains: str = "") -> list[dict]:
+    """Saved contacts with their ids, optionally filtered by name."""
+    return [c for c in store().contacts() if name_contains.lower() in c["name"].lower()]
+
+
+@mcp.tool()
+def update_contact(
+    contact_id: int, email: str | None = None, school: str | None = None,
+    role: str | None = None, company: str | None = None, grad_year: int | None = None,
+    affiliations: list[str] | None = None, mentor: bool | None = None,
+) -> str:
+    """Fill in or fix a contact's details, only with facts the student confirmed."""
+    store().update_contact(contact_id, {
+        "email": email, "school": school, "role": role, "company": company,
+        "grad_year": grad_year, "affiliations": affiliations, "mentor": mentor,
+    })
+    return "Updated."
+
+
+@mcp.tool()
 def import_contacts(csv_path: str, school: str = "") -> str:
     """Import a CSV file (our format, or LinkedIn's Connections.csv)."""
     path = Path(csv_path).expanduser()
